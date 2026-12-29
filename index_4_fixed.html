@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ことだまの花園 ― 名前が奏でる魂の役割 ―</title>
+<style>
+  :root {
+    --bg-top: #fdfbfb;
+    --bg-mid: #f8f0f2;
+    --bg-bottom: #f3e7e9;
+    --card-bg: rgba(255, 255, 255, 0.88);
+    --text-main: #3d3538;
+    --text-sub: #6e6267;
+    --accent: #b57c8c;
+    --accent-dark: #9c6273;
+    --accent-soft: #e8cfd6;
+    --border: rgba(181, 124, 140, 0.25);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+    color: var(--text-main);
+    background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bottom) 100%);
+    min-height: 100vh;
+    line-height: 1.8;
+    padding: 20px 16px 60px;
+    transition: background 1.2s ease, color 0.8s ease;
+  }
+  .container { max-width: 680px; margin: 0 auto; }
+  header { text-align: center; padding: 24px 12px 24px; }
+  .sound-control { display: flex; justify-content: center; margin-bottom: 16px; }
+  .sound-btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 16px;
+    font-family: inherit; font-size: 0.82rem; color: var(--text-sub);
+    background: rgba(255, 255, 255, 0.85); border: 1px solid var(--border);
+    border-radius: 20px; cursor: pointer;
+  }
+  .sound-btn.active { border-color: var(--accent); color: var(--accent); font-weight: bold; }
+  .subtitle { font-size: 0.78rem; letter-spacing: 0.22em; color: var(--accent); margin-bottom: 6px; }
+  header h1 { font-size: 1.85rem; font-weight: normal; letter-spacing: 0.14em; }
+  .card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px;
+    padding: 28px 22px; margin-bottom: 20px; box-shadow: 0 8px 28px rgba(130, 95, 105, 0.06);
+  }
+  .lock-icon { text-align: center; font-size: 2.2rem; margin-bottom: 12px; }
+  .intro-text { text-align: center; font-size: 0.92rem; color: var(--text-sub); margin-bottom: 24px; }
+  .input-group { margin-bottom: 18px; }
+  .input-group label { display: block; font-size: 0.88rem; font-weight: bold; margin-bottom: 8px; }
+  .input-group input,
+  .input-group select {
+    width: 100%; padding: 14px 16px; font-size: 1rem; font-family: inherit;
+    color: var(--text-main); background: #fff; border: 1px solid var(--border); border-radius: 12px; outline: none;
+  }
+  .harmony-box {
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px dashed var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .harmony-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: bold;
+    color: var(--accent-dark);
+  }
+  .harmony-toggle-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .harmony-fields {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .hint { font-size: 0.78rem; color: var(--text-sub); margin-top: 8px; line-height: 1.5; }
+  .btn {
+    display: block; width: 100%; padding: 15px 20px; font-family: inherit; font-size: 1rem;
+    letter-spacing: 0.1em; color: #fff; background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    border: none; border-radius: 30px; cursor: pointer;
+  }
+  .btn:disabled { opacity: 0.55; cursor: default; }
+  .btn-outline { background: transparent; color: var(--accent-dark); border: 1px solid var(--accent); margin-top: 10px; }
+  #loading-screen { display: none; text-align: center; padding: 48px 20px; }
+  .bloom-circle {
+    width: 56px; height: 56px; border: 2px solid var(--accent-soft); border-top-color: var(--accent);
+    border-radius: 50%; margin: 0 auto 20px; animation: spin 1.2s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #result-screen { display: none; }
+  .spirit-header { text-align: center; margin-bottom: 14px; }
+  .spirit-badge {
+    display: inline-block; font-size: 0.78rem; letter-spacing: 0.12em; color: var(--accent-dark);
+    background: var(--bg-mid); padding: 4px 14px; border-radius: 20px; margin-bottom: 10px;
+  }
+  .spirit-card-display {
+    width: 240px; max-width: 82%; aspect-ratio: 1 / 1.18; margin: 12px auto 16px;
+    border-radius: 16px; box-shadow: 0 8px 24px rgba(130, 95, 105, 0.22);
+    background-image: url('spirits.png'); background-size: 416% 312%; background-repeat: no-repeat;
+    border: 2px solid var(--border);
+  }
+  .spirit-neroli    { background-position: 0% 0%; }
+  .spirit-rose      { background-position: 33.333% 0%; }
+  .spirit-mimosa    { background-position: 66.666% 0%; }
+  .spirit-rosemary  { background-position: 100% 0%; }
+  .spirit-jasmine   { background-position: 0% 50%; }
+  .spirit-geranium  { background-position: 33.333% 50%; }
+  .spirit-lotus     { background-position: 66.666% 50%; }
+  .spirit-chamomile { background-position: 100% 50%; }
+  .spirit-linden    { background-position: 0% 100%; }
+  .spirit-lavender  { background-position: 33.333% 100%; }
+  .spirit-osmanthus { background-position: 66.666% 100%; }
+  .spirit-iris      { background-position: 100% 100%; }
+  .spirit-title { font-size: 1.55rem; font-weight: normal; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .spirit-role { font-size: 0.95rem; color: var(--accent-dark); font-weight: bold; }
+  .flower-lang { text-align: center; font-size: 0.84rem; color: var(--text-sub); margin-bottom: 16px; }
+  .spirit-desc { font-size: 0.92rem; margin-bottom: 18px; text-align: justify; }
+  .aroma-box { background: var(--bg-top); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .aroma-box h3 { font-size: 0.95rem; color: var(--accent-dark); margin-bottom: 6px; }
+  .aroma-box p { font-size: 0.88rem; }
+
+  /* 魂の響き合い（花の調和）カード */
+  #harmony-result-card { display: none; }
+  .harmony-header { text-align: center; margin-bottom: 14px; }
+  .harmony-rel-pill {
+    display: inline-block;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    color: var(--accent-dark);
+    background: var(--bg-mid);
+    border: 1px solid var(--border);
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+  }
+  .harmony-pair-title {
+    font-size: 1.18rem;
+    font-weight: normal;
+    letter-spacing: 0.08em;
+    color: var(--text-main);
+    margin-bottom: 6px;
+  }
+  .harmony-pair-sub {
+    font-size: 0.86rem;
+    color: var(--accent-dark);
+    font-weight: bold;
+  }
+  .harmony-bouquet-box {
+    background: linear-gradient(155deg, rgba(255,255,255,0.92) 0%, var(--bg-top) 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin: 14px 0;
+  }
+  .harmony-bouquet-theme {
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: var(--accent-dark);
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .harmony-story {
+    font-size: 0.9rem;
+    color: var(--text-main);
+    text-align: justify;
+    margin-bottom: 12px;
+  }
+  .harmony-rel-note {
+    font-size: 0.85rem;
+    color: var(--text-sub);
+    background: rgba(255, 255, 255, 0.75);
+    border-radius: 12px;
+    padding: 12px 14px;
+    line-height: 1.75;
+  }
+  .harmony-aroma-note {
+    font-size: 0.84rem;
+    color: var(--text-sub);
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    line-height: 1.7;
+  }
+
+  .section-title { font-size: 1.05rem; text-align: center; margin-bottom: 16px; letter-spacing: 0.08em; }
+  .vowel-row { display: flex; align-items: center; margin-bottom: 10px; font-size: 0.88rem; }
+  .vowel-label { width: 120px; flex-shrink: 0; }
+  .vowel-bar-wrap { flex-grow: 1; height: 10px; background: var(--bg-mid); border-radius: 6px; overflow: hidden; margin: 0 10px; }
+  .vowel-bar { height: 100%; background: linear-gradient(90deg, var(--accent-soft), var(--accent)); border-radius: 6px; }
+  .vowel-count { width: 36px; text-align: right; color: var(--text-sub); font-size: 0.82rem; }
+  .char-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .char-item { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 10px; text-align: center; }
+  .char-kana { font-size: 1.3rem; color: var(--accent); font-weight: bold; margin-bottom: 4px; }
+  .char-meaning { font-size: 0.78rem; color: var(--text-sub); line-height: 1.4; }
+  .breath-box { text-align: center; }
+  .breath-guide { font-size: 1.05rem; font-weight: bold; color: var(--accent-dark); min-height: 1.8em; margin-top: 14px; }
+  .timer-display { font-size: 2.2rem; color: var(--accent); margin: 4px 0 14px; font-weight: 300; }
+  .breath-note { font-size: 0.76rem; color: var(--text-sub); margin-top: 10px; }
+
+  /* 深呼吸後に浮かび上がる魂のオラクルカード */
+  #oracle-card {
+    display: none;
+    background: linear-gradient(155deg, #ffffff 0%, var(--bg-top) 60%, var(--bg-mid) 100%);
+    border: 1.5px solid var(--accent);
+    border-radius: 22px;
+    padding: 30px 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 12px 32px rgba(130, 95, 105, 0.12);
+    text-align: center;
+    animation: oracleReveal 1.1s ease forwards;
+  }
+  @keyframes oracleReveal {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .oracle-tag {
+    display: inline-block;
+    font-size: 0.76rem;
+    letter-spacing: 0.16em;
+    color: var(--accent-dark);
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--border);
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+  .oracle-title {
+    font-size: 1.18rem;
+    font-weight: normal;
+    letter-spacing: 0.1em;
+    color: var(--text-main);
+    margin-bottom: 16px;
+  }
+  .oracle-quote {
+    font-size: 0.96rem;
+    line-height: 2.05;
+    color: var(--text-main);
+    padding: 18px 14px;
+    margin: 0 auto 16px;
+    max-width: 520px;
+    background: rgba(255, 255, 255, 0.72);
+    border-radius: 16px;
+    border: 1px dashed var(--border);
+    white-space: pre-line;
+  }
+  .oracle-subnote {
+    font-size: 0.78rem;
+    color: var(--text-sub);
+    margin-bottom: 12px;
+  }
+  .btn-redraw {
+    display: inline-block;
+    padding: 8px 18px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    color: var(--accent-dark);
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--accent);
+    border-radius: 20px;
+    cursor: pointer;
+  }
+
+  .share-box { text-align: center; }
+  .share-actions { display: flex; flex-direction: column; gap: 10px; align-items: center; margin-top: 14px; }
+  .btn-share {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 280px;
+    padding: 12px 20px; font-family: inherit; font-size: 0.92rem; border-radius: 30px; cursor: pointer;
+  }
+  .btn-copy { background: #fff; color: var(--accent-dark); border: 1px solid var(--accent); }
+  .btn-x { background: #222; color: #fff; border: none; }
+  .btn-line { background: #06C755; color: #fff; border: none; }
+  .copy-feedback { font-size: 0.82rem; color: var(--accent-dark); margin-top: 8px; min-height: 1.4em; font-weight: bold; }
+  footer { text-align: center; font-size: 0.75rem; color: var(--text-sub); margin-top: 32px; line-height: 1.6; }
+  .error-msg {
+    color: #c0566b; background: rgba(192, 86, 107, 0.08); border-radius: 10px; padding: 10px 14px;
+    font-size: 0.84rem; text-align: center; margin-bottom: 14px; display: none;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="sound-control">
+      <button type="button" id="sound-toggle" class="sound-btn" onclick="toggleChimeSound()">
+        <span id="sound-label">鐘と倍音の音：OFF</span>
+      </button>
+    </div>
+    <div class="subtitle">KOTODAMA &amp; BOTANICAL SPIRIT</div>
+    <h1>ことだまの花園</h1>
+  </header>
+
+  <div id="gate-screen" class="card">
+    <div class="lock-icon">🌸</div>
+    <p class="intro-text">ここは、特別な扉の向こうにある「ことだまの花園」です。<br>ご案内した合言葉（パスワード）を入力して扉を開いてください。</p>
+    <div class="input-group">
+      <label for="gate-pass">合言葉（ひらがな）</label>
+      <input type="text" id="gate-pass" placeholder="合言葉を入力してください" autocomplete="off">
+    </div>
+    <div id="gate-error" class="error-msg">合言葉が正しくありません。<br>全角ひらがなで入力されているかご確認ください。</div>
+    <button type="button" class="btn" onclick="checkPassword()">花園の扉を開く</button>
+  </div>
+
+  <div id="input-screen" class="card" style="display: none;">
+    <p class="intro-text">あなたの名前が奏でる一音一音の響きと、<br>母音の調和から「魂の役割」と「守護する花の精霊」を紐解きます。</p>
+    <div class="input-group">
+      <label for="user-name">あなたのお名前（ひらがな・カタカナ）</label>
+      <input type="text" id="user-name" placeholder="例：さとう はなこ" autocomplete="off">
+      <div class="hint">※漢字ではなく「ひらがな」または「カタカナ（よみがな）」でご入力ください<br>※姓と名の両方を入力すると、魂の全体像がより深く浮かび上がります</div>
+    </div>
+
+    <div class="harmony-box">
+      <label class="harmony-toggle-row">
+        <span>💐 大切な人・推しとの「魂の響き合い（花の調和）」も見る</span>
+        <input type="checkbox" id="enable-harmony" onchange="toggleHarmonyFields()">
+      </label>
+      <div id="harmony-fields" class="harmony-fields" style="display: none;">
+        <div class="input-group" style="margin-bottom: 14px;">
+          <label for="relation-type">関係性（どんなつながりですか？）</label>
+          <select id="relation-type">
+            <option value="parent_child">親と子（育てる・見守る・受け継ぐ）</option>
+            <option value="partner">夫婦・パートナー（寄り添う・歩みを合わせる）</option>
+            <option value="friend">友人（風通しよく響き合う・笑い合う）</option>
+            <option value="oshi">推し（ときめき・憧れ・応援し合う共鳴）</option>
+            <option value="other">その他・大切な人（やさしいご縁）</option>
+          </select>
+        </div>
+        <div class="input-group" style="margin-bottom: 0;">
+          <label for="partner-name">お相手・推しの名前や呼び名（ひらがな・カタカナ）</label>
+          <input type="text" id="partner-name" placeholder="例：そら、れん、○○（推しの愛称・活動名など）" autocomplete="off">
+          <div class="hint">※本名でも、普段の呼び名や推しの愛称・活動名でも大丈夫です。「優劣」や「相性診断」ではなく、ふたつの花が重なって生まれる温かな調和を綴ります。</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="error-msg" class="error-msg">漢字や英数字が含まれているようです。<br>お名前の<strong>「よみがな（ひらがな・カタカナ）」</strong>で入力し直してください。（例：さとう はなこ）</div>
+    <button type="button" class="btn" onclick="startDiagnosis()">魂の役割を紐解く</button>
+  </div>
+
+  <div id="loading-screen" class="card">
+    <div class="bloom-circle"></div>
+    <p>名前の響きに耳を澄ませています…</p>
+  </div>
+
+  <div id="result-screen">
+    <div class="card">
+      <div class="spirit-header">
+        <div class="spirit-badge" id="res-pattern-badge">魂の守護精霊</div>
+        <div id="spirit-card-img" class="spirit-card-display spirit-neroli"></div>
+        <h2 class="spirit-title" id="res-spirit-name">ネロリの精霊</h2>
+        <div class="spirit-role" id="res-spirit-role">純粋な光の表現者</div>
+      </div>
+      <div class="flower-lang" id="res-flower-lang">花言葉：純粋・愛らしさ</div>
+      <div class="spirit-desc" id="res-spirit-desc"></div>
+      <div class="aroma-box">
+        <h3>🌿 使命を呼び覚ますお守りアロマ</h3>
+        <p id="res-aroma-info"></p>
+      </div>
+    </div>
+
+    <div id="harmony-result-card" class="card">
+      <div class="harmony-header">
+        <div class="harmony-rel-pill" id="res-harmony-rel">魂の響き合い（花の調和）</div>
+        <h3 class="harmony-pair-title" id="res-harmony-pair"></h3>
+        <div class="harmony-pair-sub" id="res-harmony-flowers"></div>
+      </div>
+      <div class="harmony-bouquet-box">
+        <div class="harmony-bouquet-theme" id="res-harmony-theme"></div>
+        <p class="harmony-story" id="res-harmony-story"></p>
+        <div class="harmony-rel-note" id="res-harmony-rel-note"></div>
+        <div class="harmony-aroma-note" id="res-harmony-aroma-note"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">名前全体の母音バランス（魂の傾向）</h3>
+      <div id="vowel-bars"></div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">一音ずつに宿る「ことだま」の輝き</h3>
+      <div class="char-grid" id="char-grid"></div>
+    </div>
+
+    <div class="card breath-box">
+      <h3 class="section-title">10秒間の香りと言霊の深呼吸</h3>
+      <p style="font-size: 0.88rem; color: var(--text-sub);">
+        上の花と香りを思い浮かべながら、<br>心の中でご自身の名前をゆっくり唱えて深呼吸しましょう。<br>深呼吸を終えると、あなただけの魂メッセージが現れます。
+      </p>
+      <div class="breath-guide" id="breath-guide">4秒吸って、6秒かけてゆっくり吐きます</div>
+      <div class="timer-display" id="timer-display">10</div>
+      <button type="button" class="btn" id="breath-btn" onclick="startBreathTimer()">深呼吸を始める（10秒）</button>
+      <div class="breath-note">🔔 開始に低い倍音、終了とメッセージ出現に優しい鈴の音が鳴ります</div>
+    </div>
+
+    <div id="oracle-card">
+      <div class="oracle-tag" id="oracle-vowel-tag">魂のオラクル</div>
+      <h3 class="oracle-title">✨ あなただけの魂メッセージ</h3>
+      <div class="oracle-quote" id="oracle-quote-text"></div>
+      <div class="oracle-subnote">深呼吸のあとに届いた、いまのあなたへの静かな言葉です。</div>
+      <button type="button" class="btn-redraw" onclick="redrawOracle()">別の言葉を受け取る</button>
+    </div>
+
+    <div class="card share-box">
+      <h3 class="section-title">診断結果を記録・シェアする</h3>
+      <p style="font-size: 0.84rem; color: var(--text-sub);">
+        自分の魂の役割や、お守りアロマのメモとして保存・共有できます。
+      </p>
+      <div class="share-actions">
+        <button type="button" class="btn-share btn-copy" onclick="copyResultText()">📋 診断結果をワンタップでコピー</button>
+        <button type="button" class="btn-share btn-x" onclick="shareToX()">𝕏 で結果をポストする</button>
+        <button type="button" class="btn-share btn-line" onclick="shareToLine()">💬 LINEで結果を贈る</button>
+      </div>
+      <div class="copy-feedback" id="copy-feedback"></div>
+    </div>
+
+    <button type="button" class="btn btn-outline" onclick="resetApp()">別の名前を調べる</button>
+  </div>
+
+  <footer>
+    ※本診断はことだまと植物の象徴をもとにしたセルフケア・リラクゼーション用コンテンツです。<br>
+    ※精油をご使用の際は、換気や希釈などの基本的な安全ルールを守ってお楽しみください。
+  </footer>
+</div>
+
+<script>
+const PASS_CODES = String.fromCharCode(12399, 12394, 12371, 12392, 12400);
+
+function normalizePassInput(str) {
+  return str.trim().replace(/[\s　]+/g, '');
+}
+
+function checkPassword() {
+  const passInput = document.getElementById('gate-pass');
+  const errorEl = document.getElementById('gate-error');
+  if (normalizePassInput(passInput.value) === PASS_CODES) {
+    errorEl.style.display = 'none';
+    sessionStorage.setItem('kotodama_unlocked', '1');
+    document.getElementById('gate-screen').style.display = 'none';
+    document.getElementById('input-screen').style.display = 'block';
+    isChimeEnabled = true;
+    updateChimeButton();
+    playGentleBell('start');
+  } else {
+    errorEl.style.display = 'block';
+    passInput.focus();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const passInput = document.getElementById('gate-pass');
+  if (passInput) {
+    passInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        checkPassword();
+      }
+    });
+  }
+  if (sessionStorage.getItem('kotodama_unlocked') === '1') {
+    document.getElementById('gate-screen').style.display = 'none';
+    document.getElementById('input-screen').style.display = 'block';
+    isChimeEnabled = false;
+    updateChimeButton();
+  }
+  const unlockAudioOnFirstTap = () => {
+    if (isChimeEnabled) {
+      ensureAudioContext();
+    }
+    document.removeEventListener('pointerdown', unlockAudioOnFirstTap);
+    document.removeEventListener('touchstart', unlockAudioOnFirstTap);
+  };
+  document.addEventListener('pointerdown', unlockAudioOnFirstTap, { passive: true });
+  document.addEventListener('touchstart', unlockAudioOnFirstTap, { passive: true });
+});
+
+const DEFAULT_THEME = {
+  bgTop: '#fdfbfb', bgMid: '#f8f0f2', bgBottom: '#f3e7e9',
+  accent: '#b57c8c', accentDark: '#9c6273', accentSoft: '#e8cfd6',
+  border: 'rgba(181, 124, 140, 0.25)'
+};
+
+function applyTheme(theme) {
+  const root = document.documentElement;
+  root.style.setProperty('--bg-top', theme.bgTop);
+  root.style.setProperty('--bg-mid', theme.bgMid);
+  root.style.setProperty('--bg-bottom', theme.bgBottom);
+  root.style.setProperty('--accent', theme.accent);
+  root.style.setProperty('--accent-dark', theme.accentDark);
+  root.style.setProperty('--accent-soft', theme.accentSoft);
+  root.style.setProperty('--border', theme.border);
+}
+
+/* 低い倍音＋鈴の単発音のみ */
+let audioCtx = null;
+let isChimeEnabled = false;
+
+function ensureAudioContext() {
+  try {
+    if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        audioCtx = new AudioContextClass();
+      }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  } catch (e) {
+    audioCtx = null;
+  }
+}
+
+function updateChimeButton() {
+  const btn = document.getElementById('sound-toggle');
+  const label = document.getElementById('sound-label');
+  if (!btn || !label) return;
+  if (isChimeEnabled) {
+    btn.classList.add('active');
+    label.textContent = '鐘と倍音の音：ON';
+  } else {
+    btn.classList.remove('active');
+    label.textContent = '鐘と倍音の音：OFF';
+  }
+}
+
+function toggleChimeSound() {
+  ensureAudioContext();
+  isChimeEnabled = !isChimeEnabled;
+  updateChimeButton();
+  if (isChimeEnabled) {
+    playGentleBell('start');
+  }
+}
+
+function playSingleTone(freq, startTime, duration, peakGain, type = 'sine') {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, startTime);
+  gain.gain.setValueAtTime(0.0001, startTime);
+  gain.gain.exponentialRampToValueAtTime(peakGain, startTime + 0.04);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(startTime);
+  osc.stop(startTime + duration + 0.05);
+}
+
+function playGentleBell(type) {
+  if (!isChimeEnabled) return;
+  ensureAudioContext();
+  if (!audioCtx) return;
+  try {
+    const now = audioCtx.currentTime;
+    if (type === 'start') {
+      playSingleTone(174, now, 3.8, 0.075, 'sine');
+      playSingleTone(348, now, 2.4, 0.025, 'sine');
+    } else {
+      playSingleTone(196, now, 3.6, 0.065, 'sine');
+      playSingleTone(528, now + 0.35, 3.4, 0.075, 'sine');
+    }
+  } catch (e) {
+    // 音声再生エラーは無視
+  }
+}
+
+const KANA_DATA = {
+  'あ': { v: 'a', m: '始まり・光・純粋な愛' }, 'い': { v: 'i', m: '意志・生命力・直感' },
+  'う': { v: 'u', m: '受容・生み出す力・循環' }, 'え': { v: 'e', m: 'ご縁・調和・豊かな恵み' },
+  'お': { v: 'o', m: '大らかさ・基盤・深い安心' }, 'か': { v: 'a', m: '輝き・情熱・切り拓く力' },
+  'き': { v: 'i', m: '希望・エネルギーの源・気品' }, 'く': { v: 'u', m: '空間・自由な発想・探究' },
+  'け': { v: 'e', m: '気高さ・決断・変化の風' }, 'こ': { v: 'o', m: '心の核・誠実・育む力' },
+  'さ': { v: 'a', m: '爽やかさ・繊細・新しい風' }, 'し': { v: 'i', m: '静寂・真理・芯の強さ' },
+  'す': { v: 'u', m: '澄み渡る心・素直・前進' }, 'せ': { v: 'e', m: '成長・世界を広げる・誠意' },
+  'そ': { v: 'o', m: '寄り添う優しさ・空の広がり' }, 'た': { v: 'a', m: '太陽の温もり・助け合い' },
+  'ち': { v: 'i', m: '知恵・大地とのつながり' }, 'つ': { v: 'u', m: 'つながり・月の癒やし・継続' },
+  'て': { v: 'e', m: '照らす光・手を取り合う・天恵' }, 'と': { v: 'o', m: '統合・扉を開く・揺るぎなさ' },
+  'な': { v: 'a', m: '穏やかな波・共感・平和' }, 'に': { v: 'i', m: '虹の架け橋・笑顔・柔軟さ' },
+  'ぬ': { v: 'u', m: '温もり・深い愛情・包み込む' }, 'ね': { v: 'e', m: '根を張る・願い・本質' },
+  'の': { v: 'o', m: 'のびやかさ・可能性・発展' }, 'は': { v: 'a', m: '花開く・解放・軽やかさ' },
+  'ひ': { v: 'i', m: '光・インスピレーション・情熱' }, 'ふ': { v: 'u', m: '豊かさ・吹く風・深み' },
+  'へ': { v: 'e', m: '平穏・隔たりをなくす調和' }, 'ほ': { v: 'o', m: '誇り・星のような導き・包容' },
+  'ま': { v: 'a', m: '真心・真っ直ぐな愛・調和' }, 'み': { v: 'i', m: '実り・満ちる・美意識' },
+  'む': { v: 'u', m: '無限の可能性・結びつき' }, 'め': { v: 'e', m: '芽吹き・目覚め・慈しみ' },
+  'も': { v: 'o', m: '守る力・物語を紡ぐ・安定' }, 'や': { v: 'a', m: '優しさ・癒やし・安らぎ' },
+  'ゆ': { v: 'u', m: 'ゆとり・夢を描く・豊かな感性' }, 'よ': { v: 'o', m: '喜び・寄り添う・夜明けの光' },
+  'ら': { v: 'a', m: '軽やかさ・リズム・楽園' }, 'り': { v: 'i', m: '凛とした強さ・理想・理知' },
+  'る': { v: 'u', m: '流れる水・循環・輝き' }, 'れ': { v: 'e', m: '礼節・澄んだ直感・癒やし' },
+  'ろ': { v: 'o', m: '浪漫・心の奥行き・道を照らす' }, 'わ': { v: 'a', m: '和（輪）・調和・すべてをつなぐ' },
+  'を': { v: 'o', m: '橋渡し・深い愛で結ぶ' }, 'ん': { v: 'n', m: '完了と再生・宇宙の響き・統合' }
+};
+
+const NORMALIZE_MAP = {
+  'が':'か','ぎ':'き','ぐ':'く','げ':'け','ご':'こ','ざ':'さ','じ':'し','ず':'す','ぜ':'せ','ぞ':'そ',
+  'だ':'た','ぢ':'ち','づ':'つ','で':'て','ど':'と','ば':'は','び':'ひ','ぶ':'ふ','べ':'へ','ぼ':'ほ',
+  'ぱ':'は','ぴ':'ひ','ぷ':'ふ','ぺ':'へ','ぽ':'ほ','ぁ':'あ','ぃ':'い','ぅ':'う','ぇ':'え','ぉ':'お',
+  'ゃ':'や','ゅ':'ゆ','ょ':'よ','っ':'つ','ゎ':'わ','ゔ':'う'
+};
+
+const ORACLE_MESSAGES = {
+  a: {
+    label: '「あ」の響きから届くオラクル',
+    quotes: [
+      'まだ言葉になっていない願いも、\nもうちゃんと光に向かっています。\n今日はただ、その温かさを胸に置いておけば大丈夫。',
+      '急いで答えを咲かせなくてもいいのです。\nいま静かにひらいている小さなつぼみを、\n誰より先にあなたが信じてあげて。',
+      'あなたの素直なひとことが、\nまわりの景色をやわらかく照らしています。\nどうか、飾らない今のあなたのままで。'
+    ]
+  },
+  i: {
+    label: '「い」の響きから届くオラクル',
+    quotes: [
+      'ふと心に浮かんだ小さな違和感は、\nあなたを守るやさしいコンパス。\n理由がわからなくても、自分の感覚をそっと抱きしめて。',
+      '遠くへ探しに行かなくても、\nいちばん澄んだ答えはもうあなたの内側にあります。\n静かなひと息のあとに、そっと耳を澄ませて。',
+      '目には見えないけれど、\nあなたはいつもやさしい縁に守られています。\n今日は少しだけ肩の力を抜いて、流れに委ねてみて。'
+    ]
+  },
+  u: {
+    label: '「う」の響きから届くオラクル',
+    quotes: [
+      '何も生み出さないように見える時間も、\n土の下では大切な根が伸びています。\n今日はどうか、休むことにも花丸を。',
+      'だれかに優しくしたぶんだけ、\n同じくらいの温かさがあなたにも還ってきます。\nまずは自分自身に、いちばんやさしい声をかけて。',
+      '急がず、比べず、あなたの歩幅で。\nじっくり育ててきたものは、\nやがて揺るがない安心になってあなたを支えてくれます。'
+    ]
+  },
+  e: {
+    label: '「え」の響きから届くオラクル',
+    quotes: [
+      '完璧に整っていなくても、\nその揺らぎこそがあなたの魅力。\n今のあなたにいちばん心地よいほうを、そっと選んで大丈夫。',
+      '手放すことは、なくすことではありません。\n新しい風を迎え入れるために、\n心の窓を少しだけ開けてみるタイミングです。',
+      'あなたの存在そのものが、\n誰かの心のよりどころになっています。\n今日は少しだけ、自分の美しさに気づく一日に。'
+    ]
+  },
+  o: {
+    label: '「お」の響きから届くオラクル',
+    quotes: [
+      'ここまで歩いてきた道は、\nひとつ残らずあなたの力になっています。\n今日はどうか、これまでの歩みを静かにねぎらって。',
+      '大きな音を立てなくても、\nたしかな実りはもうすぐそこに。\n深呼吸ひとつ分、今ここにある安心感を味わってみて。',
+      'どんな日があっても、\nあなたの根っこはとても穏やかで強いまま。\n揺れても、またいつでもこの静けさに帰ってこられます。'
+    ]
+  }
+};
+
+const SPIRITS = {
+  neroli: { cssClass: 'spirit-neroli', badge: '「あ」の純粋な光を持つ魂', name: 'ネロリ（オレンジの花）の精霊', shortFlower: 'ネロリ', harmonyKey: 'light', role: '純粋な光の表現者・始まりの人', lang: '花言葉：純粋・愛らしさ・花嫁の喜び', desc: 'あなたの名前には、暗闇に朝の光を差し込むような「始まりと開放」のエネルギーが満ちています。素直な感性と明るさで、停滞した空気を軽やかに動かし、周囲に希望の種をまくことがあなたの魂の役割です。', aroma: 'ネロリ、またはスイートオレンジ\n柑橘の爽やかさと白い花の優しさが溶け合う香り。新しい一歩を踏み出す朝や、心を明るく照らしたいときに寄り添います。', theme: { bgTop: '#fffdf9', bgMid: '#fdf3e3', bgBottom: '#fae5c3', accent: '#d98a3c', accentDark: '#b86d23', accentSoft: '#f2cfa5', border: 'rgba(217, 138, 60, 0.25)' } },
+  rose: { cssClass: 'spirit-rose', badge: '「あ × う」の愛と創造を持つ魂', name: 'ダマスクローズ（薔薇）の精霊', shortFlower: 'ダマスクローズ', harmonyKey: 'grace', role: '愛と美を咲かせる華やぎの案内人', lang: '花言葉：愛・美・情熱', desc: '外側へ放つ華やかな光（あ）と、深く受け止める豊かな愛情（う）を併せ持つ魂です。あなた自身が喜びと美しさを味わうことで、その波動が波紋のように広がり、周りの人の心まで豊かに潤していきます。', aroma: 'ローズオットー、またはゼラニウム\n気品あふれる華やかな花の香り。自分自身を大切に労わり、内なる魅力や自己愛を呼び覚ましたいときに最適です。', theme: { bgTop: '#fffafc', bgMid: '#fcebef', bgBottom: '#f7d5df', accent: '#c85a7c', accentDark: '#a33f5e', accentSoft: '#eab4c5', border: 'rgba(200, 90, 124, 0.25)' } },
+  mimosa: { cssClass: 'spirit-mimosa', badge: '「あ × え・お」の太陽と調和を持つ魂', name: 'ミモザ（銀葉アカシア）の精霊', shortFlower: 'ミモザ', harmonyKey: 'light', role: '周囲を照らす太陽の案内人', lang: '花言葉：感謝・友情・思いやり', desc: '太陽のような明るさ（あ）に、人と人をつなぐ調和や安心感（え・お）が重なる温かい魂です。あなたが笑顔でそこにいるだけで、場が和み、人々が安心して本来の自分を出せるようになります。', aroma: 'ミモザ、またはベルガモット\n春の陽だまりのようにふんわりと心をほぐす香り。人とのご縁を深めたいときや、気持ちを軽やかにしたいときに。', theme: { bgTop: '#fffef8', bgMid: '#fcf7dc', bgBottom: '#f7ecb5', accent: '#cca029', accentDark: '#a88014', accentSoft: '#ebd996', border: 'rgba(204, 160, 41, 0.25)' } },
+  rosemary: { cssClass: 'spirit-rosemary', badge: '「い」の鋭い意志と直感を持つ魂', name: 'ローズマリー（迷迭香）の精霊', shortFlower: 'ローズマリー', harmonyKey: 'clarity', role: '真実を見抜く凛とした先導者', lang: '花言葉：誠実・記憶・変わらぬ愛', desc: 'あなたの名前には、真っ直ぐに天へ伸びる「強い意志と明晰な直感」が宿っています。迷いの中から本質を見抜き、自らの足で道を切り拓くことで、後に続く人々の道しるべとなる役割を持っています。', aroma: 'ローズマリー、またはペパーミント\n頭と心をすっきりとクリアにする澄んだ草花の香り。集中力を高めたいときや、自分の軸を取り戻したいときに。', theme: { bgTop: '#f8fcfb', bgMid: '#e6f2ef', bgBottom: '#cfe5df', accent: '#4a8c7e', accentDark: '#336b5f', accentSoft: '#a7cfc6', border: 'rgba(74, 140, 126, 0.25)' } },
+  jasmine: { cssClass: 'spirit-jasmine', badge: '「い × あ・う」の直感と魅力を持つ魂', name: 'ジャスミン（茉莉花）の精霊', shortFlower: 'ジャスミン', harmonyKey: 'clarity', role: '直感と魅力で未来を拓く創造者', lang: '花言葉：優美・愛らしさ・気品', desc: '鋭い直感力（い）と、人を惹きつける表現力や受容力（あ・う）が美しく調和した魂です。枠にとらわれない自由な発想と感性を表現することで、世界に新しい風とインスピレーションをもたらします。', aroma: 'ジャスミン、またはイランイラン\nエキゾチックで自信を呼び覚ます花の香り。自分の感性を信じて表現したい夜や、心を解き放ちたいときに。', theme: { bgTop: '#fcfbfe', bgMid: '#f1eef8', bgBottom: '#e2dbf0', accent: '#7c6aa6', accentDark: '#5e4d87', accentSoft: '#c5bae0', border: 'rgba(124, 106, 166, 0.25)' } },
+  geranium: { cssClass: 'spirit-geranium', badge: '「う」の深い受容と循環を持つ魂', name: 'ゼラニウム（天竺葵）の精霊', shortFlower: 'ゼラニウム', harmonyKey: 'grace', role: '心と感情を整える優しき癒やし手', lang: '花言葉：尊敬・信頼・真の友情', desc: 'すべてを優しく包み込み、新しい流れを生み出す「受容と循環」のエネルギーに溢れています。揺れ動く人の感情にそっと寄り添い、乱れたバランスを自然と調和へと導くことがあなたの大切な役割です。', aroma: 'ゼラニウム、またはパルマローザ\nバラに似た優しさと青葉の爽やかさを持つ香り。心が揺れやすいときや、深呼吸して自分を整えたいときに。', theme: { bgTop: '#fcf9fa', bgMid: '#f5eaee', bgBottom: '#ebd5dd', accent: '#b86b84', accentDark: '#964e66', accentSoft: '#dfb6c4', border: 'rgba(184, 107, 132, 0.25)' } },
+  lotus: { cssClass: 'spirit-lotus', badge: '「う × い・お」の静かな強さを持つ魂', name: 'ロータス（蓮の花）の精霊', shortFlower: 'ロータス', harmonyKey: 'grace', role: '静かな強さで花開く真理の探究者', lang: '花言葉：清らかな心・神聖・救済', desc: '深く受け止める器（う）と、揺るぎない芯の強さや精神性（い・お）を秘めた魂です。どんな環境の中でも自分だけの清らかな花を咲かせ、その静かな佇まいによって周囲に深い気づきと安らぎを与えます。', aroma: 'ロータス、またはフランキンセンス\n心を静寂へと導き、深い呼吸を促す神聖な香り。一人の時間を大切にし、魂の声に耳を澄ませたいときに。', theme: { bgTop: '#f9fbfd', bgMid: '#eaf0f6', bgBottom: '#d6e2ed', accent: '#5d7ea3', accentDark: '#426082', accentSoft: '#b2c6db', border: 'rgba(93, 126, 163, 0.25)' } },
+  chamomile: { cssClass: 'spirit-chamomile', badge: '「え」の叡智とご縁を持つ魂', name: 'カモミール（カミツレ）の精霊', shortFlower: 'カモミール', harmonyKey: 'harmony', role: '優しさで人と人をつなぐ調停者', lang: '花言葉：逆境に耐える・あなたを癒やす', desc: 'あなたの名前には、異なるもの同士を結びつけ、穏やかな和を生み出す「ご縁と調和」の力が宿っています。相手の本質を理解し、柔らかな言葉や態度で心の緊張を解きほぐす天性の癒やし手です。', aroma: 'ローマンカモミール（またはカモミールティー）\nリンゴのように甘く穏やかな香り。精油としてはもちろん、温かいハーブティーとしても最も身近に心を癒やしてくれます。', theme: { bgTop: '#fcfdf9', bgMid: '#f1f5e6', bgBottom: '#e2ead0', accent: '#7a944a', accentDark: '#5d7532', accentSoft: '#c2d1a5', border: 'rgba(122, 148, 74, 0.25)' } },
+  linden: { cssClass: 'spirit-linden', badge: '「え × あ・う」の共感と恵みを持つ魂', name: 'リンデン（菩提樹の花）の精霊', shortFlower: 'リンデン', harmonyKey: 'harmony', role: '深い共感で安らぎを届ける祝福の人', lang: '花言葉：夫婦愛・結びつき・穏やかさ', desc: '豊かなご縁の力（え）に、温かな光や包容力（あ・う）が溶け合った、慈愛に満ちた魂です。あなたが差し出す優しさは、乾いた心に染み渡る恵みの雨となり、人々に「ありのままでいい」という安心感を届けます。', aroma: 'リンデンブロッサム、またはラベンダー\n蜂蜜のように甘く優しい花の香り。張り詰めた神経をふっと緩め、穏やかな眠りにつきたいときに寄り添います。', theme: { bgTop: '#fafcf9', bgMid: '#ebf3e8', bgBottom: '#d7e6d2', accent: '#63915a', accentDark: '#47703f', accentSoft: '#b2cfb0', border: 'rgba(99, 145, 90, 0.25)' } },
+  lavender: { cssClass: 'spirit-lavender', badge: '「お」の基盤と包容を持つ魂', name: 'ラベンダー（薫衣草）の精霊', shortFlower: 'ラベンダー', harmonyKey: 'haven', role: '揺るぎない安心感を与える守護者', lang: '花言葉：沈黙・期待・清潔', desc: '大地のようにどっしりとすべてを受け止める「基盤と包容力」を象徴する魂です。騒がしい世界の中で、あなたが静かな港のような存在でいることで、多くの人が心を休め、再び歩き出す力を得られます。', aroma: '真正ラベンダー\n最も身近で万能な、深い安らぎをもたらす花の香り。枕元に1滴垂らし、一日の終わりに自分の魂を労わる時間に。', theme: { bgTop: '#fbfafe', bgMid: '#efeaf7', bgBottom: '#dfd5ee', accent: '#8269a8', accentDark: '#634c87', accentSoft: '#c5b6db', border: 'rgba(130, 105, 168, 0.25)' } },
+  osmanthus: { cssClass: 'spirit-osmanthus', badge: '「お × あ・え」の温もりと記憶を持つ魂', name: 'キンモクセイ（金木犀）の精霊', shortFlower: 'キンモクセイ', harmonyKey: 'haven', role: '記憶と温もりを守る優しき語り部', lang: '花言葉：謙虚・気高い人・真実', desc: '深い安心感（お）の中に、ふと心を照らす懐かしさや人との縁（あ・え）を秘めた魂です。控えめでありながらも忘れられない温かな余韻を残し、大切な想いや物語を次の世代や人へとつないでいきます。', aroma: 'オスマンサス（金木犀）、またはベンゾイン\n甘く懐かしさを誘う温かな香り。心の奥にある大切な記憶を思い出し、ホッと一息つきたいときに。', theme: { bgTop: '#fffcf8', bgMid: '#faefe2', bgBottom: '#f2dcc4', accent: '#c97838', accentDark: '#a35b22', accentSoft: '#e8be9b', border: 'rgba(201, 120, 56, 0.25)' } },
+  iris: { cssClass: 'spirit-iris', badge: '「全母音バランス型」すべてを統合する魂', name: 'アイリス（虹の花）の精霊', shortFlower: 'アイリス', harmonyKey: 'rainbow', role: 'すべてを統合する虹の架け橋', lang: '花言葉：希望・信じる心・良い便り', desc: '「あ・い・う・え・お」の5つのエネルギーが偏りなく調和した、非常にバランスの良い多才な魂です。相手や状況に合わせて柔軟に色を変えながら、異なる世界や人々をつなぐ「虹の架け橋」としての役割を担っています。', aroma: 'イリス（オリス）、またはパルマローザ\n気品あるフローラル調の香り。多方面に発揮するエネルギーをひとつに統合し、自分軸を美しく整えたいときに。', theme: { bgTop: '#fbfcfe', bgMid: '#edf1fa', bgBottom: '#dce3f5', accent: '#6278b8', accentDark: '#475c99', accentSoft: '#b5c3e6', border: 'rgba(98, 120, 184, 0.25)' } }
+};
+
+const RELATION_CONFIG = {
+  parent_child: {
+    label: '親と子',
+    note: '親と子の響き合いは、どちらかが一方的に導くだけでなく、お互いが季節を贈り合うような循環です。見守るまなざしも、まっすぐに伸びていく小さな光も、どちらも花園を豊かに彩る大切な要素。完璧な言葉がなくても、そばにある温もりだけで十分に伝わっています。'
+  },
+  partner: {
+    label: '夫婦・パートナー',
+    note: '夫婦・パートナーの響き合いは、同じ色になることではなく、それぞれの花びらが重なり合って新しい景色をつくることです。歩幅が違ったり、少し立ち止まったりする日があっても、そこには互いを尊重し合えるやさしい余白があります。'
+  },
+  friend: {
+    label: '友人',
+    note: '友人の響き合いは、まるで心地よい風のように、必要なときにそっと吹き抜けて心を軽くしてくれるつながりです。会う頻度が変わり、季節が巡っても、ふと思い出したときに温かく通じ合えること自体がひとつの美しい調和です。'
+  },
+  oshi: {
+    label: '推し',
+    note: '推しとの響き合いは、日常の中にふわりと光を灯し、心の奥にある「ときめき」や「憧れ」「応援したい気持ち」をそっと育ててくれる尊い共鳴です。直接言葉を交わす機会がなくても、あなたの心の中で咲いた花や前向きなエネルギーは、たしかにあなた自身を温かく照らしています。'
+  },
+  other: {
+    label: 'その他・大切な人',
+    note: '言葉にしきれないご縁も、今のあなたの心にそっと灯りをともす大切なつながりです。距離や形にとらわれず、「この人といると少し息がしやすい」「ふと心が温かくなる」と感じられるその感覚を、どうぞやさしく大切にしてください。'
+  }
+};
+
+const HARMONY_PAIR_STORIES = {
+  'light|light': {
+    theme: '「陽だまりが重なる・あたたかな共鳴のブーケ」',
+    story: 'ふたつの光が寄り添うことで、周囲の空気までふんわりと明るくなるような響き合いです。どちらも明るさや前向きさを届けられるからこそ、無理に元気を作なくても、自然体のまま笑い合える心地よさが生まれます。'
+  },
+  'light|grace': {
+    theme: '「光と慈愛が溶け合う・やさしい開花」',
+    story: '外へと広がる明るい光と、深く包み込むような愛情・受容の心が重なり合う組み合わせです。照らす力と受け止める力のどちらもが無理なく息づくため、お互いの魅力がやわらかく引き立て合います。'
+  },
+  'light|clarity': {
+    theme: '「きらめきと澄んだ風・新しい景色をひらく調和」',
+    story: '温かな光のエネルギーに、澄んだ直感や凛とした視点が重なる響き合いです。心の明るさと見通しの良さが合わさることで、迷っていたことも軽やかにほぐれ、新しい一歩を踏み出しやすい空気をつくります。'
+  },
+  'light|harmony': {
+    theme: '「笑顔とご縁をつなぐ・やわらかな和」',
+    story: '明るい輝きと、人と人をつなぐ穏やかな調和の力が寄り添う組み合わせです。気負わない温かさが場をやさしくまとめ、言葉を交わすほどに安心感と親しみが深まっていきます。'
+  },
+  'light|haven': {
+    theme: '「ひかりと静かな港・ほっと息をつける居場所」',
+    story: '前向きに照らす光と、どっしりと受け止める安心感・包容力が重なる響き合いです。動くときも休むときも、どちらの時間も大切にできるため、心が疲れたときにふっと戻ってこられる温かな場所になります。'
+  },
+  'grace|grace': {
+    theme: '「深い優しさが重なる・満ち足りた潤いの花」',
+    story: '相手を思いやる繊細な感覚と、深く受け止める包容力が共鳴し合う組み合わせです。お互いの心の揺れや小さなサインに気づきやすく、静かで満ち足りた安心感を分かち合える響き合いになります。'
+  },
+  'grace|clarity': {
+    theme: '「深い受容と澄んだまなざし・静かな気づきの調和」',
+    story: '感情をやさしく受け止める力と、物事の本質や直感を澄ませる力が寄り添う響き合いです。心と頭が心地よくバランスを取り合い、慌ただしい日々の中でも自分たちらしい落ち着きを取り戻しやすくなります。'
+  },
+  'grace|harmony': {
+    theme: '「慈しみと結びつき・心をほどくやさしい和」',
+    story: '豊かな愛情や受容のエネルギーに、穏やかなご縁と調和の心が重なる組み合わせです。相手の立場や気持ちに自然と寄り添えるため、言葉が少なくても温かな信頼と安らぎが育っていきます。'
+  },
+  'grace|haven': {
+    theme: '「包容と安らぎが重なる・深い癒やしの花園」',
+    story: 'すべてをやさしく包む受容力と、揺るがない安心感を与える包容力が響き合う組み合わせです。頑張りすぎた心をそっとほどき、「そのままの自分でいていい」と思える深い落ち着きをもたらします。'
+  },
+  'clarity|clarity': {
+    theme: '「澄んだ響きが共鳴する・自由で清らかな風」',
+    story: '直感や信念、表現する力が互いに響き合い、風通しのよい清らかな空気をつくる組み合わせです。それぞれの個性や感性を尊重し合えるため、自然体でいながら新しい気づきやインスピレーションが生まれやすくなります。'
+  },
+  'clarity|harmony': {
+    theme: '「見通しのよさと穏やかな和・すこやかな調和」',
+    story: '澄んだ視点と、人と人とをつなぐ柔らかな調和力が寄り添う響き合いです。必要なこととやさしい気遣いのバランスが整い、心地よい距離感と安心感のあるつながりを育てていきます。'
+  },
+  'clarity|haven': {
+    theme: '「澄んだ光と静かな大地・芯のある安らぎ」',
+    story: '直感や探求のエネルギーに、どっしりとした安心感・包容力が重なる組み合わせです。思い描いたことや感じたことを、焦らずじっくりと形にしていくための穏やかな土台が生まれます。'
+  },
+  'harmony|harmony': {
+    theme: '「ご縁が重なり合う・穏やかでやさしい輪」',
+    story: '調和や共感、結びつきのエネルギーが重なり合い、まるで円を描くようにやさしい循環が生まれる組み合わせです。相手を思いやる気持ちが自然と巡り、穏やかでほっとする時間を紡ぎます。'
+  },
+  'harmony|haven': {
+    theme: '「やわらかな結びつきと深い安心・あたたかな居場所」',
+    story: '人をつなぐ優しさと、揺るがない安心感が寄り添う響き合いです。心の緊張がふっと緩み、どんなときも味方でいてくれるような、心強い温かさを感じられる響き合いになります。'
+  },
+  'haven|haven': {
+    theme: '「静かな安心が重なる・深呼吸のような居場所」',
+    story: 'どっしりとした包容力と温かな記憶・安心感が重なり合い、深呼吸をしたときのような静けさと落ち着きが生まれる組み合わせです。急がなくても、比べなくても、ただ一緒にいること自体がやさしい癒やしになります。'
+  },
+  'rainbow': {
+    theme: '「多彩な光が交わる・虹色の調和のブーケ」',
+    story: '「あ・い・う・え・お」の豊かな響きが交差することで、まるで光のプリズムのように多彩な表情が生まれる組み合わせです。そのときどきの気分や季節に合わせて、ふたつの花が新しい魅力を映し出します。'
+  }
+};
+
+function getHarmonyPairStory(keyA, keyB) {
+  if (keyA === 'rainbow' || keyB === 'rainbow') {
+    return HARMONY_PAIR_STORIES.rainbow;
+  }
+  const direct = HARMONY_PAIR_STORIES[keyA + '|' + keyB];
+  if (direct) return direct;
+  const reverse = HARMONY_PAIR_STORIES[keyB + '|' + keyA];
+  if (reverse) return reverse;
+  return HARMONY_PAIR_STORIES['light|harmony'];
+}
+
+function katakanaToHiragana(str) {
+  return str.replace(/[ァ-ヶ]/g, m => String.fromCharCode(m.charCodeAt(0) - 0x60));
+}
+
+function analyzeName(rawText) {
+  const hira = katakanaToHiragana(rawText).replace(/[\s　・ー\-−—―]/g, '');
+  if (!hira || !/^[ぁ-ん]+$/.test(hira)) {
+    return null;
+  }
+
+  const counts = { a: 0, i: 0, u: 0, e: 0, o: 0 };
+  const charList = [];
+
+  for (let i = 0; i < hira.length; i++) {
+    const ch = hira.charAt(i);
+    const baseCh = NORMALIZE_MAP[ch] || ch;
+    const data = KANA_DATA[baseCh];
+    if (data) {
+      let meaning = data.m;
+      if (NORMALIZE_MAP[ch] && ch !== baseCh) meaning += '（力強い広がり）';
+      charList.push({ char: ch, meaning: meaning });
+      if (data.v !== 'n') {
+        counts[data.v]++;
+      } else if (i > 0) {
+        const prevBase = NORMALIZE_MAP[hira.charAt(i - 1)] || hira.charAt(i - 1);
+        const prevData = KANA_DATA[prevBase];
+        if (prevData && prevData.v !== 'n') counts[prevData.v]++;
+      }
+    }
+  }
+
+  if (charList.length === 0) return null;
+
+  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  const firstKey = entries[0][0];
+  const firstVal = entries[0][1];
+  const secondKey = entries[1][0];
+  const secondVal = entries[1][1];
+  const minVal = entries[4][1];
+
+  let spirit = SPIRITS.neroli;
+  if (minVal >= 1 && (firstVal - minVal) <= 1) {
+    spirit = SPIRITS.iris;
+  } else {
+    const isDom = (firstVal - secondVal >= 2) || secondVal === 0;
+    if (firstKey === 'a') spirit = isDom ? SPIRITS.neroli : ((secondKey === 'u' || secondKey === 'i') ? SPIRITS.rose : SPIRITS.mimosa);
+    else if (firstKey === 'i') spirit = isDom ? SPIRITS.rosemary : SPIRITS.jasmine;
+    else if (firstKey === 'u') spirit = isDom ? SPIRITS.geranium : SPIRITS.lotus;
+    else if (firstKey === 'e') spirit = isDom ? SPIRITS.chamomile : SPIRITS.linden;
+    else if (firstKey === 'o') spirit = isDom ? SPIRITS.lavender : SPIRITS.osmanthus;
+  }
+
+  return { hira, counts, charList, firstKey, spirit };
+}
+
+function toggleHarmonyFields() {
+  const checked = document.getElementById('enable-harmony').checked;
+  document.getElementById('harmony-fields').style.display = checked ? 'block' : 'none';
+  if (!checked) {
+    document.getElementById('error-msg').style.display = 'none';
+  }
+}
+
+let currentResultSummary = '';
+let currentOracleVowel = 'a';
+let currentOracleQuote = '';
+let lastOracleIndex = -1;
+let activeHarmonySummary = '';
+let activeRawInput = '';
+let activeSpirit = SPIRITS.neroli;
+
+function updateShareSummary(rawInput, spirit) {
+  const aromaFirst = spirit.aroma.split('\n')[0];
+  const oracleLine = currentOracleQuote ? ('\n魂メッセージ：\n' + currentOracleQuote) : '';
+  const harmonyLine = activeHarmonySummary ? ('\n' + activeHarmonySummary) : '';
+  currentResultSummary =
+    '🌸『ことだまの花園』診断結果\n' +
+    'お名前：' + rawInput + '\n' +
+    '守護精霊：' + spirit.name + '\n' +
+    '魂の役割：' + spirit.role + '\n' +
+    spirit.lang + '\n' +
+    'お守りアロマ：' + aromaFirst +
+    harmonyLine +
+    oracleLine +
+    '\n#ことだまの花園';
+}
+
+function pickOracleForVowel(vowelKey, avoidLast = false) {
+  const poolObj = ORACLE_MESSAGES[vowelKey] || ORACLE_MESSAGES.a;
+  const quotes = poolObj.quotes;
+  let idx = Math.floor(Math.random() * quotes.length);
+  if (avoidLast && quotes.length > 1 && idx === lastOracleIndex) {
+    idx = (idx + 1) % quotes.length;
+  }
+  lastOracleIndex = idx;
+  currentOracleVowel = vowelKey;
+  currentOracleQuote = quotes[idx];
+  document.getElementById('oracle-vowel-tag').textContent = poolObj.label;
+  document.getElementById('oracle-quote-text').textContent = currentOracleQuote;
+  updateShareSummary(activeRawInput, activeSpirit);
+}
+
+function revealOracleCard() {
+  pickOracleForVowel(currentOracleVowel, false);
+  const card = document.getElementById('oracle-card');
+  card.style.display = 'block';
+  playGentleBell('end');
+  setTimeout(() => {
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 180);
+}
+
+function redrawOracle() {
+  ensureAudioContext();
+  pickOracleForVowel(currentOracleVowel, true);
+  playGentleBell('end');
+}
+
+function startDiagnosis() {
+  const inputEl = document.getElementById('user-name');
+  const rawInput = inputEl.value.trim();
+  const errorEl = document.getElementById('error-msg');
+  const harmonyEnabled = document.getElementById('enable-harmony').checked;
+  const relationKey = document.getElementById('relation-type').value;
+  const rawPartner = document.getElementById('partner-name').value.trim();
+
+  const mainAnalysis = analyzeName(rawInput);
+  if (!mainAnalysis) {
+    errorEl.innerHTML = '漢字や英数字が含まれているようです。<br>お名前の<strong>「よみがな（ひらがな・カタカナ）」</strong>で入力し直してください。（例：さとう はなこ）';
+    errorEl.style.display = 'block';
+    return;
+  }
+
+  let partnerAnalysis = null;
+  if (harmonyEnabled) {
+    if (!rawPartner) {
+      errorEl.innerHTML = '「魂の響き合い」を見る場合は、お相手・推しの名前や呼び名もご入力ください。<br>（おひとり分だけを見る場合は、チェックを外してください）';
+      errorEl.style.display = 'block';
+      return;
+    }
+    partnerAnalysis = analyzeName(rawPartner);
+    if (!partnerAnalysis) {
+      errorEl.innerHTML = 'お相手・推しのお名前に漢字や英数字が含まれているようです。<br><strong>「ひらがな」または「カタカナ」</strong>でご入力ください。';
+      errorEl.style.display = 'block';
+      return;
+    }
+  }
+
+  errorEl.style.display = 'none';
+  document.getElementById('input-screen').style.display = 'none';
+  document.getElementById('loading-screen').style.display = 'block';
+
+  setTimeout(() => {
+    const { counts, charList, firstKey, spirit } = mainAnalysis;
+
+    activeRawInput = rawInput;
+    activeSpirit = spirit;
+    currentOracleVowel = firstKey;
+    currentOracleQuote = '';
+    lastOracleIndex = -1;
+    activeHarmonySummary = '';
+    document.getElementById('oracle-card').style.display = 'none';
+
+    if (spirit.theme) applyTheme(spirit.theme);
+    document.getElementById('spirit-card-img').className = 'spirit-card-display ' + spirit.cssClass;
+    document.getElementById('res-pattern-badge').textContent = spirit.badge;
+    document.getElementById('res-spirit-name').textContent = spirit.name;
+    document.getElementById('res-spirit-role').textContent = spirit.role;
+    document.getElementById('res-flower-lang').textContent = spirit.lang;
+    document.getElementById('res-spirit-desc').textContent = spirit.desc;
+    document.getElementById('res-aroma-info').innerHTML = spirit.aroma.split('\n').join('<br>');
+
+    const harmonyCard = document.getElementById('harmony-result-card');
+    if (harmonyEnabled && partnerAnalysis) {
+      const relInfo = RELATION_CONFIG[relationKey] || RELATION_CONFIG.other;
+      const pairStory = getHarmonyPairStory(spirit.harmonyKey, partnerAnalysis.spirit.harmonyKey);
+      const aromaA = spirit.aroma.split('\n')[0];
+      const aromaB = partnerAnalysis.spirit.aroma.split('\n')[0];
+
+      document.getElementById('res-harmony-rel').textContent = '関係性：' + relInfo.label + ' ／ 花の調和';
+      document.getElementById('res-harmony-pair').textContent = rawInput + ' × ' + rawPartner;
+      document.getElementById('res-harmony-flowers').textContent =
+        spirit.shortFlower + ' × ' + partnerAnalysis.spirit.shortFlower;
+      document.getElementById('res-harmony-theme').textContent = pairStory.theme;
+      document.getElementById('res-harmony-story').textContent = pairStory.story;
+      document.getElementById('res-harmony-rel-note').textContent = relInfo.note;
+      document.getElementById('res-harmony-aroma-note').textContent =
+        '🌿 ふたつの花の香りメモ：' + aromaA + ' ＋ ' + aromaB +
+        '（どちらかの香りを思い浮かべながら、おだやかな深呼吸をひとつつないでみてください）';
+
+      activeHarmonySummary =
+        '💐 魂の響き合い（' + relInfo.label + '）：' + rawInput + ' × ' + rawPartner +
+        '（' + spirit.shortFlower + ' × ' + partnerAnalysis.spirit.shortFlower + '）\n' +
+        pairStory.theme;
+
+      harmonyCard.style.display = 'block';
+    } else {
+      harmonyCard.style.display = 'none';
+    }
+
+    updateShareSummary(rawInput, spirit);
+
+    const totalV = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
+    const vLabels = [
+      { key: 'a', label: 'あ（光・始まり）' },
+      { key: 'i', label: 'い（意志・直感）' },
+      { key: 'u', label: 'う（受容・創造）' },
+      { key: 'e', label: 'え（ご縁・調和）' },
+      { key: 'o', label: 'お（基盤・包容）' }
+    ];
+    document.getElementById('vowel-bars').innerHTML = vLabels.map(item => {
+      const c = counts[item.key];
+      const pct = Math.round((c / totalV) * 100);
+      return '<div class="vowel-row"><div class="vowel-label">' + item.label + '</div><div class="vowel-bar-wrap"><div class="vowel-bar" style="width: ' + pct + '%"></div></div><div class="vowel-count">' + c + '音</div></div>';
+    }).join('');
+
+    document.getElementById('char-grid').innerHTML = charList.map(item => '<div class="char-item"><div class="char-kana">' + item.char + '</div><div class="char-meaning">' + item.meaning + '</div></div>').join('');
+
+    document.getElementById('loading-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, 1500);
+}
+
+let breathTimerId = null;
+function startBreathTimer() {
+  ensureAudioContext();
+  const btn = document.getElementById('breath-btn');
+  const display = document.getElementById('timer-display');
+  const guide = document.getElementById('breath-guide');
+  if (breathTimerId) clearInterval(breathTimerId);
+  btn.disabled = true;
+  playGentleBell('start');
+  let rem = 10;
+  display.textContent = rem;
+  guide.textContent = '鼻からゆっくり息を吸って…（4秒）';
+  breathTimerId = setInterval(() => {
+    rem--;
+    if (rem === 6) guide.textContent = '口から細く長く吐き出しましょう…（6秒）';
+    if (rem > 0) {
+      display.textContent = rem;
+    } else {
+      clearInterval(breathTimerId);
+      breathTimerId = null;
+      display.textContent = '10';
+      guide.textContent = '深呼吸が完了しました。魂の言葉が届きました✨';
+      btn.disabled = false;
+      revealOracleCard();
+    }
+  }, 1000);
+}
+
+function fallbackCopyText(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch (e) {
+    ok = false;
+  }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+function copyResultText() {
+  const fb = document.getElementById('copy-feedback');
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(currentResultSummary).then(() => {
+      fb.textContent = '✨ 診断結果をクリップボードにコピーしました！';
+    }).catch(() => {
+      const ok = fallbackCopyText(currentResultSummary);
+      fb.textContent = ok
+        ? '✨ 診断結果をクリップボードにコピーしました！'
+        : 'コピーできませんでした。長押しして選択してください。';
+    });
+  } else {
+    const ok = fallbackCopyText(currentResultSummary);
+    fb.textContent = ok
+      ? '✨ 診断結果をクリップボードにコピーしました！'
+      : 'コピーできませんでした。長押しして選択してください。';
+  }
+}
+
+function shareToX() {
+  const base = 'https://twitter.com/intent/tweet?text=';
+  window.open(base + encodeURIComponent(currentResultSummary), '_blank', 'noopener');
+}
+
+function shareToLine() {
+  const base = 'https://social-plugins.line.me/lineit/share?text=';
+  window.open(base + encodeURIComponent(currentResultSummary), '_blank', 'noopener');
+}
+
+function resetApp() {
+  if (breathTimerId) {
+    clearInterval(breathTimerId);
+    breathTimerId = null;
+  }
+  applyTheme(DEFAULT_THEME);
+  currentOracleQuote = '';
+  lastOracleIndex = -1;
+  activeHarmonySummary = '';
+  document.getElementById('harmony-result-card').style.display = 'none';
+  document.getElementById('oracle-card').style.display = 'none';
+  document.getElementById('copy-feedback').textContent = '';
+  document.getElementById('timer-display').textContent = '10';
+  document.getElementById('breath-guide').textContent = '4秒吸って、6秒かけてゆっくり吐きます';
+  document.getElementById('breath-btn').disabled = false;
+  document.getElementById('user-name').value = '';
+  document.getElementById('partner-name').value = '';
+  document.getElementById('relation-type').selectedIndex = 0;
+  document.getElementById('enable-harmony').checked = false;
+  document.getElementById('harmony-fields').style.display = 'none';
+  document.getElementById('error-msg').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('input-screen').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
